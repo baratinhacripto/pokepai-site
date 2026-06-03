@@ -84,19 +84,22 @@
 
   .empty{text-align:center;color:var(--muted);padding:70px 0;font-size:15px;grid-column:1/-1}
 
-  /* ===== LIGHTBOX ===== */
-  .lb{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:30px;
+  /* ===== LIGHTBOX (uniforme — sempre tamanho máximo possível) ===== */
+  .lb{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:24px;
       background:color-mix(in srgb,#000 78%,transparent);backdrop-filter:blur(6px)}
   .lb.open{display:flex}
-  .lb-inner{display:flex;flex-direction:column;align-items:center;gap:16px;max-width:min(92vw,560px);max-height:92vh}
-  .lb-imgwrap{position:relative;width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
-  .lb-imgwrap img{max-width:100%;max-height:78vh;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.6);object-fit:contain}
-  .lb-ph{aspect-ratio:367/512;width:min(72vw,420px);max-height:78vh;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;
-      background:repeating-linear-gradient(135deg,var(--back) 0 18px,var(--back2) 18px 36px);color:var(--muted);box-shadow:0 24px 70px rgba(0,0,0,.6)}
-  .lb-ph .ph-name{font-size:18px;font-weight:600;color:var(--text)}
-  .lb-cap{text-align:center;color:var(--text);max-width:520px}
-  .lb-cap .c-name{font-weight:700;font-size:18px}
-  .lb-cap .c-sub{margin-top:5px;font-size:13px;color:var(--muted)}
+  /* container: ocupa tela cheia, deixa o IMG ditar o tamanho */
+  .lb-inner{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:96vw;max-height:96vh}
+  /* wrap usa aspect-ratio de carta TCG (2.5:3.5) -> mesma proporção pra todas, alto sempre alto */
+  .lb-imgwrap{position:relative;height:min(86vh,calc(94vw*1.4));aspect-ratio:367/512;display:flex;align-items:center;justify-content:center;max-width:94vw}
+  /* o img ENCHE o wrap independente da resolução do scan (245px ou 734px renderiza igual) */
+  .lb-imgwrap img{width:100%;height:100%;object-fit:contain;border-radius:18px;box-shadow:0 30px 90px rgba(0,0,0,.65);image-rendering:auto}
+  .lb-ph{aspect-ratio:367/512;width:100%;height:100%;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;
+      background:repeating-linear-gradient(135deg,var(--back) 0 18px,var(--back2) 18px 36px);color:var(--muted);box-shadow:0 30px 90px rgba(0,0,0,.65)}
+  .lb-ph .ph-name{font-size:20px;font-weight:600;color:var(--text)}
+  .lb-cap{text-align:center;color:var(--text);max-width:min(94vw,640px)}
+  .lb-cap .c-name{font-weight:700;font-size:19px;letter-spacing:-.01em}
+  .lb-cap .c-sub{margin-top:5px;font-size:13.5px;color:var(--muted)}
   .lb-close{position:fixed;top:18px;right:22px;width:40px;height:40px;border-radius:50%;background:var(--panel);border:1px solid var(--line);color:var(--text);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .2s}
   .lb-close:hover{border-color:var(--cyan)}
 
