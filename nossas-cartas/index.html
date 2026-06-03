@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pokémon · Catálogo Ilustrado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== DARK (padrão) ===== */
+  :root{
+    --bg:#0a0d12; --panel:#0e131a; --line:#1b2330; --line2:#141b25;
+    --text:#e6edf3; --muted:#6b7688; --dim:#46505f;
+    --cyan:#43e8c8; --red:#ff5d6c; --blue:#5ea0ff;
+    --tA:#43e8c8; --tA-bg:rgba(67,232,200,.12);
+    --hover:rgba(67,232,200,.05);
+    --back:#1a2331; --back2:#0f1620;
+  }
+  /* ===== LIGHT (dia) ===== */
+  html[data-theme="light"]{
+    --bg:#f6f8fb; --panel:#ffffff; --line:#dde3ec; --line2:#eaeef4;
+    --text:#16202e; --muted:#5a6678; --dim:#97a1b0;
+    --cyan:#0e9488; --red:#e11d48; --blue:#2563eb;
+    --tA:#0e9488; --tA-bg:rgba(14,148,136,.1);
+    --hover:rgba(14,148,136,.06);
+    --back:#dce3ec; --back2:#eef2f7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Outfit',system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.45;font-size:16px;transition:background .25s,color .25s}
+  .mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+  a{color:inherit}
+  header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .head-in{max-width:1320px;margin:0 auto;padding:18px 26px}
+  .brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .brand h1{font-size:20px;font-weight:700;letter-spacing:.02em}
+  .brand .ver{font-size:12px;color:var(--cyan);border:1px solid color-mix(in srgb,var(--cyan) 40%,transparent);border-radius:6px;padding:2px 9px;letter-spacing:.08em}
+  .brand .stamp{font-size:12px;color:var(--dim);letter-spacing:.05em}
+  .toggle{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:30px;padding:7px 14px;color:var(--text);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:border-color .2s}
+  .toggle:hover{border-color:var(--cyan)}
+  .toggle svg{width:16px;height:16px}
+  .head-actions{margin-left:auto;display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .nav-btn{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid color-mix(in srgb,var(--cyan) 35%,transparent);border-radius:30px;padding:7px 14px;color:var(--cyan);font-family:inherit;font-size:13px;font-weight:600;text-decoration:none;letter-spacing:.04em;transition:background .2s,border-color .2s}
+  .nav-btn:hover{background:var(--tA-bg);border-color:var(--cyan)}
+  .nav-btn svg{width:15px;height:15px}
+  .controls{display:flex;gap:11px;margin-top:16px;flex-wrap:wrap;align-items:center}
+  .search{flex:1;min-width:240px;position:relative}
+  .search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px 14px 12px 40px;font-family:inherit;font-size:15.5px;outline:none;transition:border-color .2s}
+  .search input:focus{border-color:var(--cyan)}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.5}
+  select{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px 14px;font-family:inherit;font-size:14px;outline:none;cursor:pointer;max-width:220px}
+  select:focus{border-color:var(--cyan)}
+  .count{font-size:13px;color:var(--muted);margin-left:auto;white-space:nowrap}
+
+  main{max-width:1320px;margin:0 auto;padding:22px 26px 90px}
+
+  /* ===== GRID ===== */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
+  .tile{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;cursor:pointer;transition:border-color .2s}
+  .tile:hover{border-color:var(--cyan);z-index:5}
+  .imgwrap{position:relative;width:100%;aspect-ratio:367/512;border-radius:9px;overflow:hidden;background:var(--back2)}
+  .imgwrap img{width:100%;height:100%;object-fit:cover;display:block;transform-origin:center;transition:transform .22s ease;will-change:transform;backface-visibility:hidden}
+  .tile:hover .imgwrap img{transform:scale(1.18)}
+  /* placeholder (card-back colored box) */
+  .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;gap:8px;
+      background:repeating-linear-gradient(135deg,var(--back) 0 14px,var(--back2) 14px 28px);color:var(--muted)}
+  .ph .ph-name{font-size:13px;font-weight:600;color:var(--text);line-height:1.3}
+  .ph .ph-num{font-size:12px;letter-spacing:.06em;color:var(--muted)}
+  .ph .ph-mark{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-bottom:2px}
+
+  .qbadge{position:absolute;top:7px;right:7px;font-size:11.5px;font-weight:700;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(4px);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:2px 7px;letter-spacing:.02em}
+  .wlflag{position:absolute;top:7px;left:7px;font-size:11px;font-weight:700;color:var(--cyan);background:var(--tA-bg);border:1px solid color-mix(in srgb,var(--cyan) 38%,transparent);border-radius:7px;padding:2px 8px;letter-spacing:.02em}
+  /* verification badge (bottom-left of image) */
+  .vbadge{position:absolute;left:7px;bottom:7px;font-size:11px;font-weight:700;border-radius:7px;padding:2px 7px;letter-spacing:.02em;backdrop-filter:blur(4px);z-index:2}
+  .vbadge.ok{color:var(--cyan);background:color-mix(in srgb,var(--cyan) 14%,transparent);border:1px solid color-mix(in srgb,var(--cyan) 30%,transparent)}
+  .vbadge.chk{color:#f0a020;background:rgba(240,160,32,.15);border:1px solid rgba(240,160,32,.5)}
+
+  .meta{padding:9px 2px 2px}
+  .m-name{font-weight:600;font-size:14.5px;letter-spacing:-.01em;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .m-set{margin-top:5px;font-size:12px;color:var(--muted);line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .m-row{margin-top:7px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .lang{font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--blue);border:1px solid color-mix(in srgb,var(--blue) 38%,transparent);border-radius:5px;padding:1px 6px}
+  .var{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+  .empty{text-align:center;color:var(--muted);padding:70px 0;font-size:15px;grid-column:1/-1}
+
+  /* ===== LIGHTBOX ===== */
+  .lb{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:30px;
+      background:color-mix(in srgb,#000 78%,transparent);backdrop-filter:blur(6px)}
+  .lb.open{display:flex}
+  .lb-inner{display:flex;flex-direction:column;align-items:center;gap:16px;max-width:min(92vw,560px);max-height:92vh}
+  .lb-imgwrap{position:relative;width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+  .lb-imgwrap img{max-width:100%;max-height:78vh;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.6);object-fit:contain}
+  .lb-ph{aspect-ratio:367/512;width:min(72vw,420px);max-height:78vh;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;
+      background:repeating-linear-gradient(135deg,var(--back) 0 18px,var(--back2) 18px 36px);color:var(--muted);box-shadow:0 24px 70px rgba(0,0,0,.6)}
+  .lb-ph .ph-name{font-size:18px;font-weight:600;color:var(--text)}
+  .lb-cap{text-align:center;color:var(--text);max-width:520px}
+  .lb-cap .c-name{font-weight:700;font-size:18px}
+  .lb-cap .c-sub{margin-top:5px;font-size:13px;color:var(--muted)}
+  .lb-close{position:fixed;top:18px;right:22px;width:40px;height:40px;border-radius:50%;background:var(--panel);border:1px solid var(--line);color:var(--text);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .2s}
+  .lb-close:hover{border-color:var(--cyan)}
+
+  footer{border-top:1px solid var(--line);padding:20px 26px;text-align:center;font-size:12px;color:var(--dim);max-width:1320px;margin:0 auto}
+
+  @media (max-width:640px){
+    .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+    select{flex:1;min-width:120px;max-width:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;scroll-behavior:auto}
+    .tile:hover .imgwrap img{transform:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <div class="brand">
+      <h1>PokéPai TCG · NOSSAS CARTAS</h1>
+      <span class="ver mono">coleção</span>
+      <span class="stamp mono"><span id="totObj">…</span> objetos · <span id="totCopias">…</span> cópias</span>
+      <div class="head-actions">
+        <a class="nav-btn" href="../" title="Voltar pra lista de procura">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          LISTA DE PROCURA
+        </a>
+        <button class="toggle" id="themeBtn" aria-label="Alternar dia/noite">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"></svg>
+          <span id="themeLbl"></span>
+        </button>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="q" type="search" placeholder="buscar carta, set, número… (ex: Charizard, Eclipse, 109/119)" autocomplete="off">
+      </div>
+      <span class="count mono" id="count"></span>
+    </div>
+  </div>
+</header>
+
+<main><div class="grid" id="app"></div></main>
+
+<div class="lb" id="lb" aria-hidden="true">
+  <button class="lb-close" id="lbClose" aria-label="Fechar">✕</button>
+  <div class="lb-inner">
+    <div class="lb-imgwrap" id="lbImg"></div>
+    <div class="lb-cap" id="lbCap"></div>
+  </div>
+</div>
+
+<footer class="mono">Catálogo da coleção · imagens locais · ✓ = scan confirmado (nome+número+total) · ⚠ conferir = não verificável / conferir carta física</footer>
+
+<script src="catalog-data.js"></script>
+<script>
+(function(){
+  /* ---- THEME TOGGLE (chave cat-theme) ---- */
+  const root=document.documentElement, btn=document.getElementById('themeBtn');
+  const icon=document.getElementById('themeIcon'), lbl=document.getElementById('themeLbl');
+  const SUN='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  const MOON='<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+  function applyTheme(t){root.setAttribute('data-theme',t);icon.innerHTML=t==='dark'?MOON:SUN;lbl.textContent=t==='dark'?'Noite':'Dia';try{localStorage.setItem('cat-theme',t);}catch(e){}}
+  let saved='dark';try{saved=localStorage.getItem('cat-theme')||'dark';}catch(e){}
+  applyTheme(saved);
+  btn.addEventListener('click',()=>applyTheme(root.getAttribute('data-theme')==='dark'?'light':'dark'));
+
+  const app=document.getElementById('app'),q=document.getElementById('q');
+  const count=document.getElementById('count');
+
+  if(typeof COLLECTION==='undefined'){app.innerHTML='<div class="empty">Dados não carregaram (catalog-data.js ausente).</div>';return;}
+
+  const TOTAL=COLLECTION.length;
+  const COPIES=COLLECTION.reduce((a,d)=>a+(d.qty||0),0);
+  document.getElementById('totObj').textContent=TOTAL;
+  document.getElementById('totCopias').textContent=COPIES;
+
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+  function placeholderHTML(d){
+    return `<div class="ph"><div class="ph-mark">Pokémon</div>`+
+           `<div class="ph-name">${esc(d.nomePt)}</div>`+
+           `<div class="ph-num mono">${esc(d.numero||"")}</div></div>`;
+  }
+
+  function render(){
+    const term=q.value.trim().toLowerCase();
+    const rows=COLLECTION.filter(d=>{
+      if(term){
+        const hay=((d.nomePt||"")+" "+(d.nomeEn||"")+" "+(d.colecao||"")+" "+(d.numero||"")).toLowerCase();
+        if(!hay.includes(term))return false;
+      }
+      return true;
+    });
+    count.textContent=rows.length+" / "+TOTAL;
+    if(!rows.length){app.innerHTML='<div class="empty">Nenhuma carta bate com a busca.</div>';return;}
+    let html="";
+    rows.forEach(d=>{
+      const hasImg=d.imgOk && d.img;
+      const inner=hasImg
+        ? `<img src="${esc(d.img)}" loading="lazy" alt="${esc(d.nomePt)}" onerror="this.parentNode.innerHTML=this.parentNode.dataset.ph">`
+        : placeholderHTML(d);
+      html+=`<div class="tile" data-id="${d.id}">`+
+        `<div class="imgwrap" data-ph="${esc(placeholderHTML(d))}">${inner}</div>`+
+        (d.qty?`<span class="qbadge mono">${d.qty} un</span>`:"")+
+        (d.noWatchlist?`<span class="wlflag">★ watchlist</span>`:"")+
+        (d.imgVerified===true?`<span class="vbadge ok" title="imagem confirmada por nome+número+total">✓</span>`:`<span class="vbadge chk" title="imagem não confirmada — conferir carta física">⚠ conferir</span>`)+
+        `<div class="meta">`+
+          `<div class="m-name">${esc(d.nomePt)}</div>`+
+          `<div class="m-set">${esc(d.colecao)} · ${esc(d.numero||"")}</div>`+
+          `<div class="m-row">`+
+            `<span class="lang mono">${esc(d.idioma)}</span>`+
+            `<span class="var">${esc(d.variante||"")}</span>`+
+          `</div>`+
+        `</div>`+
+      `</div>`;
+    });
+    app.innerHTML=html;
+  }
+  q.addEventListener('input',render);
+
+  /* ---- LIGHTBOX ---- */
+  const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg'),lbCap=document.getElementById('lbCap'),lbClose=document.getElementById('lbClose');
+  function openLB(d){
+    const hasImg=d.imgOk && d.img;
+    lbImg.innerHTML=hasImg
+      ? `<img src="${esc(d.img)}" alt="${esc(d.nomePt)}" onerror="this.outerHTML='<div class=\\'lb-ph\\'><div class=\\'ph-name\\'>${esc(d.nomePt)}</div><div class=\\'ph-num mono\\'>${esc(d.numero||'')}</div></div>'">`
+      : `<div class="lb-ph"><div class="ph-name">${esc(d.nomePt)}</div><div class="ph-num mono">${esc(d.numero||"")}</div></div>`;
+    lbCap.innerHTML=`<div class="c-name">${esc(d.nomePt)}${d.nomeEn?` <span style="color:var(--muted);font-weight:400">/ ${esc(d.nomeEn)}</span>`:""}</div>`+
+      `<div class="c-sub mono">${esc(d.colecao)} · ${esc(d.numero||"")} · ${esc(d.idioma)}${d.variante?` · ${esc(d.variante)}`:""}</div>`;
+    lb.classList.add('open');lb.setAttribute('aria-hidden','false');
+  }
+  function closeLB(){lb.classList.remove('open');lb.setAttribute('aria-hidden','true');lbImg.innerHTML="";}
+  app.addEventListener('click',e=>{
+    const tile=e.target.closest('.tile');if(!tile)return;
+    const d=COLLECTION.find(x=>String(x.id)===tile.dataset.id);if(d)openLB(d);
+  });
+  lb.addEventListener('click',e=>{if(e.target===lb)closeLB();});
+  lbClose.addEventListener('click',closeLB);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lb.classList.contains('open'))closeLB();});
+
+  render();
+})();
+</script>
+</body>
+</html>
